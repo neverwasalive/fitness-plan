@@ -1,0 +1,78 @@
+name: fitness-plan
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    networks: [edge]
+    depends_on:
+      auth-service:
+        condition: service_healthy
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      DATABASE_URL: postgresql+psycopg://auth:${AUTH_DB_PASSWORD}@auth-db:5432/auth
+      COOKIE_SECURE: ${COOKIE_SECURE}
+    volumes:
+      - auth-keys:/keys
+    networks: [edge, auth-data, monitoring]
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # База належить лише auth-service: інші сервіси її навіть не бачать у мережі.
+  auth-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_DB: auth
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Спершу скопіюйте .env.example у .env}
+    volumes:
+      - auth-db:/var/lib/postgresql/data
+    networks: [auth-data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Збирає метрики сервісів. Назовні не відкритий, дані видно через Grafana.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks: [monitoring]
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    ports:
+      - "127.0.0.1:3000:3000" # лише з цього комп'ютера
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Додайте GRAFANA_ADMIN_PASSWORD у .env, зразок у .env.example}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/services.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [monitoring]
+    depends_on: [prometheus]
+
+networks:
+  edge:
+  monitoring:
+  auth-data:
+    internal: true
+
+volumes:
+  auth-db:
+  auth-keys:
+  prometheus-data:
+  grafana-data:

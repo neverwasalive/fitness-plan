@@ -1,0 +1,162 @@
+@font-face { font-family: "Fira Sans"; src: url(fonts/fira-sans-latin-400-normal.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url(fonts/fira-sans-cyrillic-400-normal.woff2); font-weight: 400; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; src: url(fonts/fira-sans-latin-600-normal.woff2); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url(fonts/fira-sans-cyrillic-600-normal.woff2); font-weight: 600; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans"; src: url(fonts/fira-sans-latin-700-normal.woff2); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url(fonts/fira-sans-cyrillic-700-normal.woff2); font-weight: 700; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans Extra Condensed"; src: url(fonts/fira-sans-extra-condensed-latin-700-normal.woff2); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Fira Sans Extra Condensed"; src: url(fonts/fira-sans-extra-condensed-cyrillic-700-normal.woff2); font-weight: 700; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Fira Sans Extra Condensed"; src: url(fonts/fira-sans-extra-condensed-latin-800-normal.woff2); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Fira Sans Extra Condensed"; src: url(fonts/fira-sans-extra-condensed-cyrillic-800-normal.woff2); font-weight: 800; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+:root {
+  --track: #2347c5;
+  --track-deep: #1a379c;
+  --ink: #15204a;
+  --muted: #56608a;
+  --line: #8a94bd;
+  --floor: #e6ebf8;
+  --error: #b3202c;
+  --done: #17704a;
+  --display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  font: 1rem/1.5 "Fira Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+
+h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1; text-wrap: balance; }
+h1 { font-size: 3.5rem; }
+h2 { font-size: 2rem; }
+a { color: var(--track); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--track); outline-offset: 3px; }
+
+/* Форми */
+form { display: grid; gap: 1.25rem; }
+.field { display: grid; gap: 0.35rem; align-content: start; }
+label { font-weight: 600; }
+input, select {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--track); }
+[aria-invalid="true"] { border-color: var(--error); }
+.hint, .note { color: var(--muted); }
+.hint, .field-error { font-size: 0.9375rem; }
+.field-error, .form-error { color: var(--error); font-weight: 600; }
+.form-done { color: var(--done); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+/* Потрібне лише менеджерам паролів, щоб вони знали, чий пароль змінюється */
+.for-managers { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+
+button {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: progress; }
+.primary { color: #fff; background: var(--track); }
+.primary:hover { background: var(--track-deep); }
+.danger { color: #fff; background: var(--error); justify-self: start; }
+
+/* Вхід і реєстрація */
+.guest { min-height: 100vh; display: grid; grid-template-columns: 11fr 9fr; }
+.track { position: relative; overflow: hidden; background: var(--track); color: #fff; }
+.track svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.track-name {
+  position: relative;
+  z-index: 1;
+  padding: 2.5rem;
+  font: 800 clamp(4rem, 8.5vw, 8rem)/0.85 var(--display);
+}
+.lanes { fill: none; stroke: #fff; stroke-width: 4; }
+.start { stroke: #fff; stroke-width: 10; }
+.numbers { fill: #fff; font: 800 64px var(--display); text-anchor: middle; }
+.gate { display: grid; align-content: center; padding: 3rem clamp(1.25rem, 5vw, 5rem); }
+.gate section { width: 100%; max-width: 25rem; }
+.gate h1 { margin-bottom: 1.75rem; }
+.gate .primary { margin-top: 0.25rem; }
+.switch { margin-top: 1.5rem; }
+
+/* Після входу */
+.member { min-height: 100vh; background: var(--floor); }
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 2.5rem;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  color: #fff;
+  background: var(--track);
+}
+header :focus-visible { outline-color: #fff; }
+.brand { font: 800 1.875rem/1 var(--display); }
+nav { display: flex; align-self: stretch; gap: 1.75rem; flex: 1; }
+nav a {
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border-block: 5px solid transparent;
+}
+nav a:hover { text-decoration: underline; }
+nav a[aria-current] { border-bottom-color: #fff; }
+.on-track { min-height: 2.75rem; color: #fff; background: var(--track-deep); }
+.on-track:hover { background: var(--ink); }
+
+.member main { max-width: 68rem; margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem); }
+.profile { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: start; }
+
+/* Нагрудний номер бігуна з отворами під шпильки */
+.bib {
+  display: grid;
+  gap: 0.75rem;
+  padding: 3.25rem 2rem;
+  text-align: center;
+  border-radius: 6px;
+  border-bottom: 1.25rem solid var(--track);
+  background:
+    radial-gradient(circle at 1.25rem 1.25rem, var(--floor) 0.4rem, transparent 0.45rem),
+    radial-gradient(circle at calc(100% - 1.25rem) 1.25rem, var(--floor) 0.4rem, transparent 0.45rem),
+    radial-gradient(circle at 1.25rem calc(100% - 1.25rem), var(--floor) 0.4rem, transparent 0.45rem),
+    radial-gradient(circle at calc(100% - 1.25rem) calc(100% - 1.25rem), var(--floor) 0.4rem, transparent 0.45rem),
+    #fff;
+}
+.bib h1 { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+#bib-facts { font: 700 1.75rem/1.1 var(--display); color: var(--track); }
+#bib-email { color: var(--muted); overflow-wrap: anywhere; }
+
+.security { display: grid; gap: 2rem; max-width: 27rem; }
+details { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+summary { font-weight: 600; cursor: pointer; }
+details form { margin-top: 1rem; }
+
+.offline { min-height: 100vh; display: grid; place-content: center; justify-items: start; gap: 1rem; padding: 1.25rem; }
+
+@media (max-width: 48rem) {
+  .guest { grid-template-columns: 1fr; grid-template-rows: 11rem 1fr; }
+  .track-name { padding: 1.25rem; font-size: 3.25rem; }
+  .gate { align-content: start; padding-block: 2rem; }
+  .profile { grid-template-columns: 1fr; }
+  header { flex-wrap: wrap; padding-top: 0.75rem; justify-content: space-between; }
+  nav { order: 1; flex-basis: 100%; }
+  nav a { min-height: 3.25rem; }
+}

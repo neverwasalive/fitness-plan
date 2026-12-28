@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фітнес-план</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- Гість: вхід або реєстрація -->
+  <div id="guest" class="guest" hidden>
+    <div class="track">
+      <p class="track-name">Фітнес-план</p>
+      <svg viewBox="0 0 600 900" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+        <g class="lanes">
+          <circle cx="640" cy="900" r="250"/>
+          <circle cx="640" cy="900" r="330"/>
+          <circle cx="640" cy="900" r="410"/>
+          <circle cx="640" cy="900" r="490"/>
+          <circle cx="640" cy="900" r="570"/>
+          <circle cx="640" cy="900" r="650"/>
+        </g>
+        <g transform="translate(640 900) rotate(38)">
+          <path class="start" d="M-650 0H-250"/>
+          <g class="numbers">
+            <text transform="translate(-610 -22)">5</text>
+            <text transform="translate(-530 -22)">4</text>
+            <text transform="translate(-450 -22)">3</text>
+            <text transform="translate(-370 -22)">2</text>
+            <text transform="translate(-290 -22)">1</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <main class="gate">
+      <section data-page="login" hidden>
+        <h1>Вхід</h1>
+        <form id="login-form" novalidate>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="field">
+            <label for="login-email">Електронна пошта</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Пароль</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="primary">Увійти</button>
+        </form>
+        <p class="switch">Ще немає акаунта? <a href="#register">Зареєструватися</a></p>
+      </section>
+
+      <section data-page="register" hidden>
+        <h1>Реєстрація</h1>
+        <form id="register-form" novalidate>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="field">
+            <label for="reg-name">Ім’я</label>
+            <input id="reg-name" name="full_name" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="reg-email">Електронна пошта</label>
+            <input id="reg-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+          </div>
+          <div class="field">
+            <label for="reg-password">Пароль</label>
+            <input id="reg-password" name="password" type="password" autocomplete="new-password"
+                   minlength="10" maxlength="128" aria-describedby="reg-hint" required>
+            <p class="hint" id="reg-hint">Щонайменше 10 символів</p>
+          </div>
+          <button class="primary">Зареєструватися</button>
+        </form>
+        <p class="switch">Уже маєте акаунт? <a href="#login">Увійти</a></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Користувач увійшов -->
+  <div id="member" class="member" hidden>
+    <header>
+      <p class="brand">Фітнес-план</p>
+      <!-- Кожен новий сервіс додає сюди свій пункт і секцію data-page нижче -->
+      <nav aria-label="Головне меню">
+        <a href="#profile">Профіль</a>
+        <a href="#security">Безпека</a>
+      </nav>
+      <button id="logout" class="on-track" type="button">Вийти</button>
+    </header>
+
+    <main>
+      <section data-page="profile" class="profile" hidden>
+        <div class="bib">
+          <h1 id="bib-name"></h1>
+          <p id="bib-facts"></p>
+          <p id="bib-email"></p>
+        </div>
+
+        <form id="profile-form" novalidate>
+          <h2>Дані профілю</h2>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="field">
+            <label for="pf-name">Ім’я</label>
+            <input id="pf-name" name="full_name" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="pf-birth">Дата народження</label>
+            <input id="pf-birth" name="birth_date" type="date" min="1900-01-01" autocomplete="bday">
+          </div>
+          <div class="field">
+            <label for="pf-sex">Стать</label>
+            <select id="pf-sex" name="sex">
+              <option value="">Не вказано</option>
+              <option value="female">Жіноча</option>
+              <option value="male">Чоловіча</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pf-height">Зріст, см</label>
+            <input id="pf-height" name="height_cm" type="number" inputmode="numeric" min="100" max="250" step="1">
+          </div>
+          <div class="actions">
+            <button class="primary">Зберегти зміни</button>
+            <p class="form-done" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <section data-page="security" class="security" hidden>
+        <h1>Безпека</h1>
+        <form id="password-form" novalidate>
+          <h2>Зміна пароля</h2>
+          <p class="note">Після зміни ви вийдете з акаунта на всіх інших пристроях.</p>
+          <p class="form-error" role="alert" hidden></p>
+          <input class="for-managers" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+          <div class="field">
+            <label for="pw-current">Поточний пароль</label>
+            <input id="pw-current" name="current_password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="pw-new">Новий пароль</label>
+            <input id="pw-new" name="new_password" type="password" autocomplete="new-password"
+                   minlength="10" maxlength="128" aria-describedby="pw-hint" required>
+            <p class="hint" id="pw-hint">Щонайменше 10 символів</p>
+          </div>
+          <div class="actions">
+            <button class="primary">Змінити пароль</button>
+            <p class="form-done" role="status"></p>
+          </div>
+        </form>
+
+        <details>
+          <summary>Видалити акаунт</summary>
+          <form id="delete-form" novalidate>
+            <p class="note">Акаунт і профіль зникнуть назавжди, відновити їх не вийде.</p>
+            <p class="form-error" role="alert" hidden></p>
+            <div class="field">
+              <label for="del-password">Пароль для підтвердження</label>
+              <input id="del-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="danger">Видалити акаунт</button>
+          </form>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <div id="offline" class="offline" role="alert" hidden>
+    <h1>Сервіс не відповідає</h1>
+    <p>Перевірте з’єднання та спробуйте ще раз.</p>
+    <button id="retry" class="primary" type="button">Спробувати ще раз</button>
+  </div>
+  <noscript>Для роботи сторінки ввімкніть JavaScript.</noscript>
+</body>
+</html>
