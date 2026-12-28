@@ -1,5 +1,6 @@
 """Сервіс аутентифікації та авторизації (пункт 7.a)."""
 
+import threading
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -8,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError
 
-from . import metrics, security, sessions
+from . import events, metrics, security, sessions
 from .db import Db, engine
 from .models import Base, LoginSession, User
 from .schemas import (
@@ -26,7 +27,12 @@ from .sessions import CurrentSession, CurrentUser
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
+    stop = threading.Event()
+    publisher = threading.Thread(target=events.publish, args=(stop,), daemon=True)
+    publisher.start()
     yield
+    stop.set()
+    publisher.join(timeout=5)
 
 
 app = FastAPI(
@@ -135,6 +141,7 @@ def delete_account(
 ) -> None:
     if not security.verify_password(data.password, user.password_hash):
         raise HTTPException(403, "wrong_password")
+    events.user_deleted(db, user.id)
     db.execute(delete(User).where(User.id == user.id))
     db.commit()
     sessions.clear_cookie(response)

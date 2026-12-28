@@ -1,5 +1,6 @@
 """Тести йдуть проти справжнього PostgreSQL (див. README)."""
 
+import json
 import os
 import tempfile
 from datetime import UTC, date, datetime, timedelta
@@ -12,13 +13,14 @@ os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 import jwt
 import pytest
 from fastapi.testclient import TestClient
+from pika.exceptions import AMQPConnectionError
 from prometheus_client import REGISTRY
 from sqlalchemy import select, update
 
-from app import config
+from app import config, events
 from app.db import engine, make_db
 from app.main import app
-from app.models import Base, LoginSession, User
+from app.models import Base, LoginSession, OutboxEvent, User
 
 ANNA = {"email": "anna@example.com", "password": "correct horse", "full_name": "Анна"}
 
@@ -178,6 +180,31 @@ def test_delete_account(client):
     assert login(client).status_code == 401
     with make_db() as db:
         assert db.scalar(select(LoginSession)) is None
+
+
+class FakeChannel:
+    def __init__(self, broken=False):
+        self.broken, self.sent = broken, []
+
+    def basic_publish(self, exchange, routing_key, body, properties, mandatory):
+        if self.broken:
+            raise AMQPConnectionError
+        self.sent.append((exchange, routing_key, json.loads(body)))
+
+
+def test_deleted_account_event_waits_for_broker(client):
+    auth = bearer(register(client))
+    user_id = client.get("/api/users/me", headers=auth).json()["id"]
+    client.request("DELETE", "/api/users/me", headers=auth, json={"password": ANNA["password"]})
+
+    with pytest.raises(AMQPConnectionError):
+        events.send_pending(FakeChannel(broken=True))
+    channel = FakeChannel()
+    events.send_pending(channel)
+    events.send_pending(channel)  # вдруге надсилати вже нічого
+    assert channel.sent == [("fitness.events", "user.deleted", {"user_id": user_id})]
+    with make_db() as db:
+        assert db.scalar(select(OutboxEvent)) is None
 
 
 def test_other_service_can_verify_token_from_jwks(client):

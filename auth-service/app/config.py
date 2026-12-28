@@ -4,6 +4,7 @@ import os
 from datetime import timedelta
 
 DATABASE_URL = os.environ["DATABASE_URL"]
+RABBITMQ_URL = os.environ.get("RABBITMQ_URL", "amqp://rabbitmq:5672/")
 JWT_KEY_FILE = os.environ.get("JWT_KEY_FILE", "/keys/jwt-private.pem")
 
 JWT_ISSUER = "fitness-auth"

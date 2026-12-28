@@ -41,3 +41,13 @@ class LoginSession(Base):
     previous_hash: Mapped[str | None] = mapped_column(String(64))
     rotated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class OutboxEvent(Base):
+    """Подія, яку ще не передали в RabbitMQ. Після передачі рядок видаляється."""
+
+    __tablename__ = "outbox"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    routing_key: Mapped[str] = mapped_column(String(50))
+    body: Mapped[str] = mapped_column(String(500))
