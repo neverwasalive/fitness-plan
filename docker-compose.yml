@@ -9,15 +9,18 @@ services:
     depends_on:
       auth-service:
         condition: service_healthy
+      goals-service:
+        condition: service_healthy
 
   auth-service:
     build: ./auth-service
     environment:
       DATABASE_URL: postgresql+psycopg://auth:${AUTH_DB_PASSWORD}@auth-db:5432/auth
       COOKIE_SECURE: ${COOKIE_SECURE}
+      RABBITMQ_URL: amqp://fitness:${RABBITMQ_PASSWORD}@rabbitmq:5672/
     volumes:
       - auth-keys:/keys
-    networks: [edge, auth-data, monitoring]
+    networks: [edge, auth-data, broker, monitoring]
     depends_on:
       auth-db:
         condition: service_healthy
@@ -42,6 +45,50 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  goals-service:
+    build: ./goals-service
+    environment:
+      DATABASE_URL: postgresql+psycopg://goals:${GOALS_DB_PASSWORD}@goals-db:5432/goals
+      RABBITMQ_URL: amqp://fitness:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    networks: [edge, goals-data, broker, monitoring]
+    depends_on:
+      goals-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  goals-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: goals
+      POSTGRES_DB: goals
+      POSTGRES_PASSWORD: ${GOALS_DB_PASSWORD:?Додайте GOALS_DB_PASSWORD у .env, зразок у .env.example}
+    volumes:
+      - goals-db:/var/lib/postgresql/data
+    networks: [goals-data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goals -d goals"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Брокер подій між сервісами. Сервіси запускаються й без нього та
+  # підключаються, щойно він готовий, тому в їхніх depends_on його немає.
+  rabbitmq:
+    image: rabbitmq:4.4-management-alpine
+    hostname: rabbitmq # за цим ім'ям RabbitMQ шукає свої дані після перезапуску
+    ports:
+      - "127.0.0.1:15672:15672" # сторінка керування, лише з цього комп'ютера
+    environment:
+      RABBITMQ_DEFAULT_USER: fitness
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Додайте RABBITMQ_PASSWORD у .env, зразок у .env.example}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks: [broker, monitoring]
 
   # Збирає метрики сервісів. Назовні не відкритий, дані видно через Grafana.
   prometheus:
@@ -68,11 +115,16 @@ services:
 networks:
   edge:
   monitoring:
+  broker:
   auth-data:
+    internal: true
+  goals-data:
     internal: true
 
 volumes:
   auth-db:
   auth-keys:
+  goals-db:
+  rabbitmq-data:
   prometheus-data:
   grafana-data:

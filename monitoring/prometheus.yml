@@ -6,3 +6,9 @@ scrape_configs:
   - job_name: auth-service
     static_configs:
       - targets: ["auth-service:8000"]
+  - job_name: goals-service
+    static_configs:
+      - targets: ["goals-service:8000"]
+  - job_name: rabbitmq
+    static_configs:
+      - targets: ["rabbitmq:15692"]
