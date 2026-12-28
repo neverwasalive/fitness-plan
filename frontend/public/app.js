@@ -1,15 +1,16 @@
 import * as api from "./api.js";
-
-const $ = (selector, root = document) => root.querySelector(selector);
+import { setupGoals } from "./goals.js";
+import { $, count, localIsoDate } from "./util.js";
 
 const GUEST_PAGES = ["login", "register"];
-const MEMBER_PAGES = ["profile", "security"];
+const MEMBER_PAGES = ["profile", "goals", "security"];
 
 const ERROR_TEXT = {
   network: "Сервіс не відповідає. Перевірте з’єднання та спробуйте ще раз.",
   email_taken: "Акаунт із такою поштою вже є. Увійдіть або вкажіть іншу адресу.",
   wrong_credentials: "Неправильна пошта або пароль.",
   wrong_password: "Неправильний пароль.",
+  goal_not_found: "Цієї цілі вже немає. Оновіть сторінку.",
 };
 
 let profile = null; // null, доки користувач не увійшов
@@ -48,12 +49,14 @@ function enter(newProfile) {
   profile = newProfile;
   resetForms();
   fillProfile();
+  goalsPage.open();
   showPage();
 }
 
 function leave() {
   profile = null;
   resetForms();
+  goalsPage.close();
   showPage();
 }
 
@@ -77,13 +80,7 @@ function ageOn(today, isoDate) {
 }
 
 function yearsText(years) {
-  const word = { one: "рік", few: "роки", many: "років" };
-  return `${years} ${word[new Intl.PluralRules("uk").select(years)]}`;
-}
-
-function localIsoDate(date) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return count(years, { one: "рік", few: "роки", many: "років" });
 }
 
 function fillProfile() {
@@ -113,6 +110,7 @@ function fieldProblem(input) {
     return `Потрібно щонайменше ${input.minLength} символів`;
   }
   if (validity.badInput || validity.rangeUnderflow || validity.rangeOverflow || validity.stepMismatch) {
+    if (input.dataset.problem) return input.dataset.problem;
     return input.type === "date"
       ? "Вкажіть дату від 1900 року до сьогодні"
       : `Вкажіть ціле число від ${input.min} до ${input.max}`;
@@ -154,6 +152,17 @@ function errorText(error) {
   return "Сталася помилка на сервері. Спробуйте ще раз трохи пізніше.";
 }
 
+// Показує помилку або, якщо сесія завершилася, повертає на сторінку входу.
+function handleFailure(error, show) {
+  if (error instanceof api.ApiError && error.status === 401 && profile) {
+    leave();
+    showFormError($("#login-form"), "Сесія завершилася. Увійдіть ще раз.");
+    return;
+  }
+  if (!(error instanceof api.ApiError)) console.error(error);
+  show(errorText(error));
+}
+
 function onSubmit(selector, action) {
   const form = $(selector);
   form.addEventListener("submit", async (event) => {
@@ -170,13 +179,7 @@ function onSubmit(selector, action) {
     try {
       await action(Object.fromEntries(inputs.map((input) => [input.name, input.value])), form);
     } catch (error) {
-      if (error instanceof api.ApiError && error.status === 401 && profile) {
-        leave();
-        showFormError($("#login-form"), "Сесія завершилася. Увійдіть ще раз.");
-      } else {
-        if (!(error instanceof api.ApiError)) console.error(error);
-        showFormError(form, errorText(error));
-      }
+      handleFailure(error, (text) => showFormError(form, text));
     } finally {
       button.disabled = false;
     }
@@ -188,6 +191,8 @@ function showFormError(form, text) {
   box.textContent = text;
   box.hidden = false;
 }
+
+const goalsPage = setupGoals({ onSubmit, clearMessages, showFormError, handleFailure });
 
 onSubmit("#login-form", async (data) => {
   await api.login(data);

@@ -85,6 +85,7 @@
       <!-- Кожен новий сервіс додає сюди свій пункт і секцію data-page нижче -->
       <nav aria-label="Головне меню">
         <a href="#profile">Профіль</a>
+        <a href="#goals">Цілі</a>
         <a href="#security">Безпека</a>
       </nav>
       <button id="logout" class="on-track" type="button">Вийти</button>
@@ -126,6 +127,89 @@
             <p class="form-done" role="status"></p>
           </div>
         </form>
+      </section>
+
+      <section data-page="goals" class="goals" hidden>
+        <div id="goals-list" class="goals-list">
+          <h1>Цілі</h1>
+          <div id="goals-error" role="alert" hidden>
+            <p id="goals-error-text" class="form-error"></p>
+            <button id="goals-retry" class="quiet" type="button">Завантажити ще раз</button>
+          </div>
+          <p id="goals-empty" class="note">Цілей ще немає. Додайте першу у формі.</p>
+          <section data-group="short" hidden>
+            <h2>Короткострокові</h2>
+            <p class="note">До 90 днів</p>
+            <ul></ul>
+          </section>
+          <section data-group="long" hidden>
+            <h2>Довгострокові</h2>
+            <p class="note">Понад 90 днів</p>
+            <ul></ul>
+          </section>
+          <section data-group="achieved" hidden>
+            <h2>Досягнуті</h2>
+            <ul></ul>
+          </section>
+        </div>
+
+        <form id="goal-form" novalidate>
+          <h2 id="goal-form-title">Нова ціль</h2>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="field">
+            <label for="goal-title">Назва</label>
+            <input id="goal-title" name="title" maxlength="80" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="goal-type">Мета</label>
+            <select id="goal-type" name="type">
+              <option value="lose_weight">Схуднення</option>
+              <option value="gain_muscle">Набір м’язової маси</option>
+              <option value="maintain_health">Підтримка здоров’я</option>
+            </select>
+          </div>
+          <div id="goal-weight" class="pair">
+            <div class="field">
+              <label for="goal-start">Початкова вага, кг</label>
+              <input id="goal-start" name="start_weight_kg" type="number" inputmode="decimal" min="20" max="400" step="0.1"
+                     data-problem="Вкажіть вагу від 20 до 400 кг, наприклад 72,5">
+            </div>
+            <div class="field">
+              <label for="goal-target">Цільова вага, кг</label>
+              <input id="goal-target" name="target_weight_kg" type="number" inputmode="decimal" min="20" max="400" step="0.1"
+                     data-problem="Вкажіть вагу від 20 до 400 кг, наприклад 72,5">
+            </div>
+          </div>
+          <div class="field">
+            <label for="goal-workouts">Тренувань на тиждень</label>
+            <input id="goal-workouts" name="workouts_per_week" type="number" inputmode="numeric" min="1" max="7" step="1" required>
+          </div>
+          <div class="field">
+            <label for="goal-deadline">Досягти до</label>
+            <input id="goal-deadline" name="deadline" type="date" aria-describedby="goal-hint"
+                   data-problem="Вкажіть дату від завтра і не далі ніж за 5 років" required>
+            <p class="hint" id="goal-hint">До 90 днів ціль короткострокова, далі довгострокова</p>
+          </div>
+          <div class="actions">
+            <button id="goal-save" class="primary">Додати ціль</button>
+            <button id="goal-cancel" class="quiet" type="button" hidden>Скасувати</button>
+            <p class="form-done" role="status"></p>
+          </div>
+        </form>
+
+        <template id="goal-template">
+          <li class="goal">
+            <p class="goal-type"></p>
+            <h3></h3>
+            <p class="goal-plan"></p>
+            <p class="goal-deadline"></p>
+            <div class="goal-actions">
+              <button class="quiet" type="button" data-action="status">Досягнуто</button>
+              <button class="quiet" type="button" data-action="edit">Змінити</button>
+              <button class="quiet" type="button" data-action="delete">Видалити</button>
+            </div>
+          </li>
+        </template>
       </section>
 
       <section data-page="security" class="security" hidden>

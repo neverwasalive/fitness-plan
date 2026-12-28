@@ -31,7 +31,7 @@ body {
   background: #fff;
 }
 
-h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1; text-wrap: balance; }
 h1 { font-size: 3.5rem; }
 h2 { font-size: 2rem; }
 a { color: var(--track); text-underline-offset: 0.2em; }
@@ -74,6 +74,8 @@ button {
 button:disabled { opacity: 0.6; cursor: progress; }
 .primary { color: #fff; background: var(--track); }
 .primary:hover { background: var(--track-deep); }
+.quiet { min-height: 2.5rem; padding: 0; color: var(--track); background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.quiet:hover { color: var(--track-deep); text-decoration-thickness: 2px; }
 .danger { color: #fff; background: var(--error); justify-self: start; }
 
 /* Вхід і реєстрація */
@@ -149,13 +151,27 @@ details { padding-top: 1.5rem; border-top: 1px solid var(--line); }
 summary { font-weight: 600; cursor: pointer; }
 details form { margin-top: 1rem; }
 
+.goals { display: grid; grid-template-columns: 3fr 2fr; gap: 2.5rem clamp(2rem, 5vw, 4rem); align-items: start; }
+.goals-list, .goals-list section { display: grid; gap: 1rem; }
+.goals-list { gap: 2.25rem; }
+.goals-list .note { margin-top: -0.5rem; }
+.goals-list ul { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.goal { padding: 1.25rem 1.5rem 0.75rem; background: #fff; border-radius: 6px; border-bottom: 0.5rem solid var(--track); }
+.goal h3 { margin: 0.25rem 0 0.75rem; font-size: 1.75rem; overflow-wrap: anywhere; }
+.goal-type { color: var(--track); font-weight: 600; }
+.goal-deadline { color: var(--muted); }
+.goal-deadline.overdue { color: var(--error); font-weight: 600; }
+.goal-actions { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.5rem; }
+[data-group="achieved"] .goal { border-bottom-color: var(--done); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
 .offline { min-height: 100vh; display: grid; place-content: center; justify-items: start; gap: 1rem; padding: 1.25rem; }
 
 @media (max-width: 48rem) {
   .guest { grid-template-columns: 1fr; grid-template-rows: 11rem 1fr; }
   .track-name { padding: 1.25rem; font-size: 3.25rem; }
   .gate { align-content: start; padding-block: 2rem; }
-  .profile { grid-template-columns: 1fr; }
+  .profile, .goals { grid-template-columns: 1fr; }
   header { flex-wrap: wrap; padding-top: 0.75rem; justify-content: space-between; }
   nav { order: 1; flex-basis: 100%; }
   nav a { min-height: 3.25rem; }
