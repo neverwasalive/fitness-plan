@@ -10,14 +10,14 @@ from sqlalchemy import select, text
 
 from . import config, events, metrics
 from .auth import UserId
-from .db import Db, engine
-from .models import Base, Goal
+from .db import Db, create_tables
+from .models import Goal
 from .schemas import GoalIn, GoalOut, Horizon, Status, StatusIn
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(engine)
+    create_tables()
     stop = threading.Event()
     consumer = threading.Thread(target=events.consume, args=(stop,), daemon=True)
     consumer.start()

@@ -39,6 +39,7 @@ def on_user_deleted(channel, method, _properties, body: bytes) -> None:
     # Підтверджуємо лише після запису в базу. Якщо сервіс впаде раніше,
     # RabbitMQ доставить подію ще раз.
     channel.basic_ack(method.delivery_tag)
+    log.info("Подію %s оброблено, цілі користувача %s видалено", ROUTING_KEY, user_id)
 
 
 def consume(stop: threading.Event) -> None:
