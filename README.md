@@ -20,6 +20,16 @@ docker compose up --build
 | Grafana | http://localhost:3000 | `admin`, пароль з `.env` |
 | RabbitMQ | http://localhost:15672 | `fitness`, пароль з `.env` |
 
+## Kubernetes
+
+Скрипт запускає k3s у контейнері Docker і розгортає в ньому весь застосунок. Потрібен той самий `.env`.
+
+```
+./k8s/deploy.sh
+```
+
+Сайт: http://localhost:8081, Grafana: http://localhost:3001. Прибрати кластер: `docker rm -fv fitness-k3s`.
+
 ## Стек
 
 Python (FastAPI), PostgreSQL, RabbitMQ, nginx, Prometheus, Grafana.

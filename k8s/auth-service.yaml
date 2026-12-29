@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: auth-keys
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 10Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: auth-service}
+  template:
+    metadata:
+      labels: {app: auth-service}
+    spec:
+      initContainers: # сервіс стартує після своєї бази, як depends_on у Compose
+        - name: wait-for-db
+          image: postgres:17-alpine
+          command: [sh, -c, "until pg_isready -h auth-db; do sleep 1; done"]
+      containers:
+        - name: auth-service
+          image: fitness-plan-auth-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: {name: settings}
+            - secretRef: {name: passwords}
+          env:
+            - name: DATABASE_URL
+              value: postgresql+psycopg://auth:$(AUTH_DB_PASSWORD)@auth-db:5432/auth
+            - name: RABBITMQ_URL
+              value: amqp://fitness:$(RABBITMQ_PASSWORD)@rabbitmq:5672/
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: 8000}
+            initialDelaySeconds: 20
+          volumeMounts:
+            - {name: keys, mountPath: /keys}
+      volumes:
+        - name: keys
+          persistentVolumeClaim: {claimName: auth-keys}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector: {app: auth-service}
+  ports:
+    - port: 8000

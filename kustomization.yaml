@@ -1,0 +1,29 @@
+# Увесь застосунок для Kubernetes: kubectl apply -k .
+namespace: fitness-plan
+
+resources:
+  - k8s/namespace.yaml
+  - k8s/auth-db.yaml
+  - k8s/auth-service.yaml
+  - k8s/goals-db.yaml
+  - k8s/goals-service.yaml
+  - k8s/rabbitmq.yaml
+  - k8s/frontend.yaml
+  - k8s/monitoring.yaml
+
+# Паролі беруться з локального .env, у репозиторії їх немає.
+secretGenerator:
+  - name: passwords
+    envs: [.env]
+
+configMapGenerator:
+  - name: settings
+    literals: [JWT_KEY_FILE=/keys/jwt-private.pem]
+  - name: prometheus
+    files: [monitoring/prometheus.yml]
+  - name: grafana-datasources
+    files: [monitoring/grafana/provisioning/datasources/prometheus.yml]
+  - name: grafana-providers
+    files: [monitoring/grafana/provisioning/dashboards/dashboards.yml]
+  - name: grafana-dashboards
+    files: [monitoring/grafana/dashboards/services.json]
