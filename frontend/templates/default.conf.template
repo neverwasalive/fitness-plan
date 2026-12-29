@@ -11,16 +11,16 @@ map "$request_method:$uri" $password_attempt_key {
 }
 limit_req_zone $password_attempt_key zone=password_attempts:1m rate=20r/m;
 
-# Адреси сервісів беремо з DNS Docker і час від часу перечитуємо: після
-# перестворення контейнера його адреса може змінитися.
-resolver 127.0.0.11 valid=5s;
+# Адреси сервісів беремо з DNS і час від часу перечитуємо: після перестворення
+# контейнера його адреса може змінитися. Адресу DNS підставляє образ nginx.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
 upstream auth {
     zone auth 64k;
-    server auth-service:8000 resolve;
+    server ${AUTH_HOST}:8000 resolve;
 }
 upstream goals {
     zone goals 64k;
-    server goals-service:8000 resolve;
+    server ${GOALS_HOST}:8000 resolve;
 }
 
 server {

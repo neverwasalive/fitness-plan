@@ -89,6 +89,11 @@ services:
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     networks: [broker, monitoring]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
   # Збирає метрики сервісів. Назовні не відкритий, дані видно через Grafana.
   prometheus:
