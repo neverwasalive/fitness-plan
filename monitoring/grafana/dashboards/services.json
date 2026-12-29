@@ -50,7 +50,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "up",
+          "expr": "max by (job) (up)",
           "legendFormat": "{{job}}"
         }
       ],
@@ -176,7 +176,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "process_resident_memory_bytes{job=\"$job\"}",
+          "expr": "sum(process_resident_memory_bytes{job=\"$job\"})",
           "legendFormat": ""
         }
       ],
